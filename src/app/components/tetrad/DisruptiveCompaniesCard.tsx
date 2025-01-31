@@ -22,9 +22,9 @@ const DisruptiveCompaniesCard = ({ data }: { data: DisruptiveCompaniesProps | nu
   if (!data) return null;
 
   return (
-    <SoftUICard>
+    <SoftUICard className='DCS'>
       <SoftUICardHeader>
-        <SoftUICardTitle>Disruptive Companies & Startups (dummy data for now)</SoftUICardTitle>
+        <SoftUICardTitle className='DCS'>Disruptive Companies & Startups (dummy data for now)</SoftUICardTitle>
       </SoftUICardHeader>
       <SoftUICardContent>
         <div className="space-y-6">

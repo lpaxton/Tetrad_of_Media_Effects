@@ -13,12 +13,19 @@ import QuestionWithDeepDive from './QuestionWithDeepDive';
 import { ExplorationResponse } from './types/types';
 import { Knob } from '../ui/knob';
 import DisruptiveCompaniesCard from './DisruptiveCompaniesCard';
+import McLuhanChatbot from './McLuhanChatbot';
+import ProductIdeas from './ProductIdeasComponent';
+import { MessageSquare } from 'lucide-react';
+import Image from 'next/image';
+import mmHeadImage from './images/mm-world.svg';
+
 
 import {
   Maximize2,    // For Enhancement
   MinusCircle,  // For Obsolescence
   RotateCcw,    // For Retrieval
   FlipHorizontal, // For Reversal
+  Lightbulb,    // For Product Ideas
   HomeIcon, Settings, Search, ArrowDownCircle, FileText
 } from 'lucide-react';
 import FlipCard from './FlipCard';
@@ -31,6 +38,7 @@ type NavSection = {
   id: string;
   title: string;
   icon?: React.ReactNode;
+  isHeading?: boolean;
 };
 
 const navSections: NavSection[] = [
@@ -38,6 +46,13 @@ const navSections: NavSection[] = [
   { id: 'analysis-parameters', title: 'Analysis Parameters', icon: <Settings className="h-4 w-4" /> },
   { id: 'tetrad-analysis', title: 'Tetrad Analysis', icon: <Search className="h-4 w-4" /> },
   { id: 'deep-dive', title: 'Deep Dive Exploration', icon: <ArrowDownCircle className="h-4 w-4" /> },
+  { 
+    id: 'tools-heading', 
+    title: 'Tools', 
+    isHeading: true // Add this property to indicate it's just a heading
+  },
+  { id: 'mcluhan-chat', title: 'McLuhan Chat', icon: <MessageSquare className="h-4 w-4" /> },
+  { id: 'product-ideas', title: 'Product Ideas', icon: <Lightbulb className="h-4 w-4" /> },
   { id: 'full-report', title: 'Complete Report', icon: <FileText className="h-4 w-4" /> },
 ];
 
@@ -52,7 +67,16 @@ const McLuhanAnalyzer = () => {
   const [isLoadingExploration, setIsLoadingExploration] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const [activeSection, setActiveSection] = useState('introduction');
+  const [showChat, setShowChat] = useState(false);
+  const [showProductIdeas, setShowProductIdeas] = useState(false);
+  const [productIdeas, setProductIdeas] = useState<string | null>(null);
 
+  const [chatHistory, setChatHistory] = useState<{ role: 'user' | 'assistant', content: string }[]>([
+    {
+      role: 'assistant',
+      content: `Hello! I'm Marshall McLuhan. I see you've been exploring the tetrad analysis of technology. What aspects of this analysis would you like to discuss?`
+    }
+  ]);
   const [deepDiveResponses, setDeepDiveResponses] = useState<{
     [key: string]: { [key: number]: string };
   }>({
@@ -61,6 +85,8 @@ const McLuhanAnalyzer = () => {
     retrieval: {},
     reversal: {}
   });
+
+
 
   // Add the handler function
   const handleDeepDiveResponse = (category: string, questionIndex: number, response: string) => {
@@ -200,32 +226,44 @@ const McLuhanAnalyzer = () => {
     <div className="flex max-w-2xl gap-6 relative min-h-screen" style={{ paddingLeft: "20px", margin: "0 auto", width: "90%" }}>
       {/* Add sticky navigation */}
       <nav className="hidden lg:block sticky top-4 h-fit w-60 min-w-[240px]" >
-        <SoftUICard>
+        <SoftUICard style={{
+          backgroundColor: '#b9b9b9',}}>
           <SoftUICardHeader>
-            <SoftUICardTitle className="text-sm">Navigation</SoftUICardTitle>
+            <SoftUICardTitle className="text-sm" style={{fontFamily:"RobotoMono-Regular"}}>Research</SoftUICardTitle>
           </SoftUICardHeader>
           <SoftUICardContent>
-            <ul className="space-y-2">
-              {navSections.map((section) => (
-                <li key={section.id}>
-                  <a
-                    href={`#${section.id}`}
-                    className={`
-                      flex items-center gap-2 px-3 py-2 rounded-md text-sm
-                      transition-colors duration-200
-                      ${activeSection === section.id
-                        ? 'bg-orange-100 text-orange-600'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-slate-100'
-                      }
-                    `}
-                  >
-                    <span className="text-inherit">{section.icon}</span>
-                    {section.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </SoftUICardContent>
+  <ul className="space-y-2">
+    {navSections.map((section) => (
+      <li key={section.id}>
+        {section.isHeading ? (
+          <h2 style={{
+            fontSize: "24px",
+            color: "#333",
+            fontFamily: "RobotoMono-Regular",
+            margin: "1.5rem 0 0.5rem 0.75rem"
+          }}>
+            {section.title}
+          </h2>
+        ) : (
+          <a
+            href={`#${section.id}`}
+            className={`
+              flex items-center gap-2 px-3 py-2 rounded-md text-sm
+              transition-colors duration-200
+              ${activeSection === section.id
+                ? 'bg-orange-100 text-orange-600'
+                : 'text-muted-foreground hover:text-foreground hover:bg-slate-100'
+              }
+            `}
+          >
+            <span className="text-inherit">{section.icon}</span>
+            {section.title}
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</SoftUICardContent>
         </SoftUICard>
       </nav>
 
@@ -233,33 +271,105 @@ const McLuhanAnalyzer = () => {
       <div className="flex-1" style={{ flex: 2, }} >
         <div className="max-w-2xl mx-auto space-y-6">
           {/* Introduction Section */}
-          <SoftUICard id="introduction">
-            <SoftUICardHeader>
-              <SoftUICardTitle>McLuhan&apos;s Tetrad of Media Effects</SoftUICardTitle>
-              <div className="text-muted-foreground">
-                Analyze any technology or medium using McLuhan&apos;s four laws of media
-              </div>
-            </SoftUICardHeader>
-            <SoftUICardContent>
-              <div className="prose dark:prose-invert">
-                <p>
-                  Marshall McLuhan&apos;s tetrad examines the effects of technologies
-                  and media through four aspects:
-                </p>
-                <ol className="space-y-2">
-                  <li><strong>Enhancement:</strong> What does the medium amplify or intensify?</li>
-                  <li><strong>Obsolescence:</strong> What does the medium drive out of prominence?</li>
-                  <li><strong>Retrieval:</strong> What does the medium recover which was previously lost?</li>
-                  <li><strong>Reversal:</strong> What does the medium flip into when pushed to extremes?</li>
-                </ol>
-              </div>
-            </SoftUICardContent>
-          </SoftUICard>
+          <SoftUICard id="introduction"><div style={{float:"right", paddingRight:"50px"}}><Image 
+    src={mmHeadImage} 
+    alt="Marshall McLuhan" 
+    width={100}
+    height={100}
+    style={{ marginRight: "10px" }}
+  /></div>
+    <SoftUICardHeader style={{height:"150px", margin:"-20px -20px 0px -20px", backgroundColor:"#b9b9b9", borderBottom:"1px solid #4e4e4e", boxShadow:"#6a6a6a 0px 2px 2px", marginBottom:"30px"}}>
+      <SoftUICardTitle style={{textAlign:"left", fontSize:"32px", margin:"0px 30px 0px 30px", padding:"30px 30px 0px 0px", width:"220px", borderBottom:"5px solid #e2c75f"}}>IV-MEDIA<sup>laws</sup></SoftUICardTitle>
+      <div className="text-muted-foreground" style={{textAlign:"left", padding:"30px 0px 0px 32px", color:"#333333", fontFamily:"Roboto-ExtraLight"}}>
+        Analyze any technology or medium using McLuhan&apos;s four laws of media
+      </div>
+    </SoftUICardHeader>
+    <SoftUICardContent>
+      <div style={{display: "flex", color: "black"}}>
+        <div style={{display: "block", width: "25%"}}>
+          <div style={{padding: "35px 10px", textAlign: "left", minHeight: "200px"}}>
+            <h3 style={{fontFamily: "RobotoMono-Regular", color: "#4a4a4a", fontWeight: 900, fontSize: "18px"}}>ENHANCEMENT</h3>
+            <p style={{fontSize:"16px", fontFamily:"Roboto-ExtraLight", lineHeight:"normal"}}>What the medium amplifies or intensifies (ex. radio amplifies the spoken word and music via the ear)</p>
+          </div>
+
+          <div style={{height:"50px"}}>
+            
+          </div>
+
+          <div style={{padding: "35px 10px", textAlign: "left", minHeight: "200px"}}>
+            <h3 style={{fontFamily: "RobotoMono-Regular", color: "#4a4a4a", fontWeight: 900, fontSize: "18px"}}>RETRIEVAL</h3>
+            <p style={{fontSize:"16px", fontFamily:"Roboto-ExtraLight", lineHeight:"normal"}}>What the medium recovers that was previously lost or obsolete
+              (ex. radio retrieved communal listening experiences lost with urbanization and print media)</p>
+          </div>
+        </div>
+        <div style={{
+          display: "flex", 
+          backgroundColor: "#ddd9c6", 
+          border: "1px solid", 
+          borderRadius: "0px", 
+          width: "50%", 
+          fontFamily: "monospace", 
+          marginTop: "20px", 
+          minHeight: "60px", 
+          boxShadow: "#9199a2 2px 2px 2px inset, #caba7b -2px -2px 11px inset"
+        }}>
+          <div style={{display: "block", width: "37%", textAlign: "center", margin: "0 auto"}}>
+            <div className="text-sm text-muted-foreground" style={{padding: "20px", margin: "15px", height: "150px", width: "150px", display:"flow", alignContent:"center", border: "1px solid #FFFDE8"}}>
+              <h3 style={{fontFamily:"RobotoMono-Regular", color:"#000"}}>ENHANCEMENT</h3>
+              
+            </div>
+            <div style={{height: "90px", display: "flex", alignItems: "center", paddingLeft: "13px"}}>
+              <p style={{fontSize: "10px", fontFamily:"Roboto-Regular"}}>Figure qualities</p>
+            </div>
+            <div className="text-sm text-muted-foreground" style={{padding: "20px", margin: "15px", height: "150px", width: "150px", display:"flow", alignContent:"center", border: "1px solid #FFFDE8"}}>
+            <h3 style={{fontFamily:"RobotoMono-Regular", color:"#000"}}>RETRIEVAL</h3>
+              
+            </div>
+          </div>
+          <div style={{display: "block", width: "0%", marginTop: "2px", marginBottom: "1px", textAlign: "center", margin: "0 auto", borderLeft: "1px solid #FFFDE8", borderStyle: "dashed"}}>
+            <div style={{padding: "35px", height: "114px"}}></div>
+            <div style={{height: "183px", display: "flex", alignItems: "center", justifyContent: "center"}}>
+              <h3 style={{fontSize: "28px", fontFamily:"RobotoMono-Regular"}}>Medium</h3>
+            </div>
+            <div style={{padding: "35px"}}></div>
+          </div>
+          <div style={{display: "block", width: "37%", textAlign: "center", margin: "0 auto"}}>
+            <div className="text-sm text-muted-foreground" style={{padding: "20px", margin: "15px", height: "150px", width: "150px", display:"flow", alignContent:"center", border: "1px solid #FFFDE8"}}>
+            <h3 style={{fontFamily:"RobotoMono-Regular", color:"#000"}}>REVERSAL</h3>
+              
+            </div>
+            <div style={{height: "90px", display: "grid", alignItems: "center", paddingRight: "13px"}}>
+              <p style={{fontSize: "10px", textAlign:"right", fontFamily:"Roboto-Regular"}}>Ground qualities</p>
+            </div>
+            <div className="text-sm text-muted-foreground" style={{padding: "20px", margin: "15px", height: "150px", width: "150px", display:"flow", alignContent:"center", border: "1px solid #FFFDE8"}}>
+            <h3 style={{fontFamily:"RobotoMono-Regular", color:"#000"}}>OBSOLESCENCE</h3>
+              
+            </div>
+          </div>
+        </div>
+        <div style={{display: "block", width: "25%"}}>
+          <div style={{padding: "35px 20px", textAlign: "left", minHeight: "200px"}}>
+            <h3 style={{fontFamily: "RobotoMono-Regular", color: "#4a4a4a", fontWeight: 900, fontSize: "18px"}}>REVERSAL</h3>
+            <p style={{fontSize:"16px", fontFamily:"Roboto-ExtraLight", lineHeight:"normal"}}>What the medium does when pushed to its limits
+              (ex. radio commercialization made it a less communal and more specialized experience)</p>
+          </div>
+          <div style={{height:"17px"}}>
+            
+          </div>
+          <div style={{padding: "35px 20px", textAlign: "left", minHeight: "200px"}}>
+            <h3 style={{fontFamily: "RobotoMono-Regular", color: "#4a4a4a", fontWeight: 900, fontSize: "18px"}}>OBSOLESCENCE</h3>
+            <p style={{fontSize:"16px", fontFamily:"Roboto-ExtraLight", lineHeight:"normal"}}>What the medium drives out of prominence
+              (e.g., radio reduced demand for live music performances in many locations)</p>
+          </div>
+        </div>
+      </div>
+    </SoftUICardContent>
+  </SoftUICard>
 
           {/* Analysis Parameters */}
           <SoftUICard id="analysis-parameters">
             <SoftUICardHeader>
-              <SoftUICardTitle style={{ textAlign: "center", paddingBottom: "20px" }}>Analysis Parameters</SoftUICardTitle>
+              <SoftUICardTitle style={{ textAlign: "left", fontSize:"27px", margin:"0px 30px 30px 0px", padding:"20px 30px 0px 0px", width:"290px", borderBottom:"5px solid #e2c75f" }}>Analysis Parameters</SoftUICardTitle>
               <label className="text-sm font-medium" style={{
                 float: 'left',
                 fontFamily: 'monospace',
@@ -518,7 +628,7 @@ const McLuhanAnalyzer = () => {
                         }
                       />
                       <div style={{ display: "grid", gap: "90px" }}>
-                        <label className="text-sm" style={{ fontSize: "0.75rem", color: "#64748b" }}>Use Local Claude</label>
+                        <label className="text-sm" style={{ fontSize: "0.75rem", color: "#64748b" }}>Use Local Ollama</label>
                         <label className="text-sm" style={{ fontSize: "0.75rem", color: "#64748b" }}>Use Local Deepseek</label>
                       </div>
                     </div>
@@ -535,7 +645,7 @@ const McLuhanAnalyzer = () => {
                           <span>Generating...</span>
                         </div>
                       ) : (
-                        `Generate ${selectedLLM === 'claude' ? 'Claude' : 'Deepseek'} Analysis`
+                        `Generate ${selectedLLM === 'claude' ? 'Ollama' : 'Deepseek'} Analysis`
                       )}
                     </Button>
                   </div>
@@ -554,7 +664,8 @@ const McLuhanAnalyzer = () => {
           {analysisResults && (
             <SoftUICard id="tetrad-analysis">
               <SoftUICardHeader>
-                <SoftUICardTitle>McLuhan Tetrad Analysis</SoftUICardTitle>
+              <SoftUICardTitle style={{ textAlign: "left", fontSize:"27px", margin:"0px 30px 30px 0px", padding:"20px 30px 0px 0px", width:"330px", borderBottom:"5px solid #e2c75f" }}>McLuhan Tetrad Analysis</SoftUICardTitle>
+                
               </SoftUICardHeader>
               <SoftUICardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6" style={{
@@ -570,7 +681,7 @@ const McLuhanAnalyzer = () => {
                     title="Enhancement"
                     icon={<Maximize2 className="h-5 w-5" style={{ color: '#708de6' }} />}
                     frontContent={
-                      <div className="space-y-4">
+                      <div className="space-y-4" >
                         <ul className="list-disc pl-5 space-y-2">
                           {analysisResults.content?.enhancement?.map((item: string, index: number) => (
                             <li key={index} className="text-muted-foreground">{item}</li>
@@ -729,33 +840,27 @@ const McLuhanAnalyzer = () => {
                         <p className="text-muted-foreground">
                           {analysisResults.content.analysis}
                         </p>
-                        <div className="flex items-center mt-4 text-sm">
-                          <span className="font-medium">Confidence Score:</span>
-                          <span className="ml-2 text-muted-foreground">
-                            {(analysisResults.content.confidence * 100).toFixed(1)}%
-                          </span>
-                        </div>
+                        
                       </div>
-                      
+
                     </SoftUICardContent>
                   </SoftUICard>
                 </div>
 
                 {/* Analysis Summary */}
                 <div className="mt-6" style={{
-                  backgroundColor: '#ddd9c6',
-                  border: '1px solid',
+                  
                   padding: '5px',
                   margin: '30px auto 20px',
                   minHeight: '60px',
-                  boxShadow: '#9199a2 2px 2px 2px inset, #caba7b -2px -2px 11px inset'
+                  
                 }}>
-                  
-                    
-                    <DisruptiveCompaniesCard data={analysisResults.content.disruptiveCompanies} />
-                      
-                    
-                  
+
+
+                  <DisruptiveCompaniesCard data={analysisResults.content.disruptiveCompanies} />
+
+
+
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6" style={{ margin: "0px" }}>
@@ -811,7 +916,8 @@ const McLuhanAnalyzer = () => {
           {explorationResults && (
             <SoftUICard id="deep-dive">
               <SoftUICardHeader>
-                <SoftUICardTitle>Deep Dive Exploration</SoftUICardTitle>
+              <SoftUICardTitle style={{ textAlign: "left", fontSize:"27px", margin:"0px 30px 30px 0px", padding:"20px 30px 0px 0px", width:"300px", borderBottom:"5px solid #e2c75f" }}>Deep Dive Exploration</SoftUICardTitle>
+                
               </SoftUICardHeader>
               <SoftUICardContent>
                 <div className="grid grid-cols-1 md:grid-cols-1 gap-6" style={{ gridAutoRows: "auto" }}>
@@ -979,11 +1085,11 @@ const McLuhanAnalyzer = () => {
                   </SoftUICard>
                 </div>
 
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6" style={{ margin: "0px auto", display: "flex", width:"588px",borderBottom:"1px solid"}}><h3 style={{fontSize:"24px", fontWeight:"bold", textAlign:"center", margin:"0 auto"}}>Tools</h3></div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6" style={{ margin: "0px", display: "flex", width:"950px"}}>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6" style={{ margin: "0px" }}>
 
-
-                  <div style={{ position: 'relative', width: '100px', height: '100px', margin: '30px auto' }}>
+                  <div style={{ position: 'relative', width: '100px', height: '100px', margin: '0px auto 30px' }}>
                     <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '20%', height: '20%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
                     <div style={{ position: 'absolute', top: '50%', left: 'calc(50% + 40px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
                     <div style={{ position: 'absolute', top: 'calc(50% - 35px)', left: 'calc(50% + 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
@@ -1000,14 +1106,53 @@ const McLuhanAnalyzer = () => {
                       <Button
                         onClick={() => setShowReport(!showReport)}
                         className="w-full md:w-auto"
-                        style={{ color: '#64748b', width: "240px", height: "120px", borderColor: "#e5e7eb" }}
+                        style={{ color: '#64748b', width: "180px", height: "80px", borderColor: "#e5e7eb" }}
                       >
                         {showReport ? 'Hide Report' : 'Generate Complete Report'}
+                      </Button></div></div>
+                  <div className="mt-6">
+                    <div className="flex justify-center">
+                      <Button
+                        onClick={() => setShowChat(!showChat)}
+                        className="inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 w-full md:w-auto"
+                        style={{
+                          color: '#64748b',
+                          width: "180px",
+                          height: "80px",
+                          borderColor: "#e5e7eb",
+                          background: 'rgb(224, 224, 224)',
+                          boxShadow: '6px 6px 12px #b8b9be, -6px -6px 12px #ffffff',
+                          hover: {
+                            boxShadow: '8px 8px 16px #b8b9be, -8px -8px 16px #ffffff'
+                          },
+                          active: {
+                            boxShadow: 'inset 6px 6px 12px #b8b9be, inset -6px -6px 12px #ffffff',
+                            transform: 'scale(0.96)'
+                          }
+                        }}
+                      >
+                        {showChat ? 'Hide McLuhan Chat' : 'Chat with McLuhan'}
                       </Button>
                     </div>
                   </div>
+                  <div className="mt-6">
+                    <div className="flex justify-center">
+                      <Button
+                        onClick={() => setShowProductIdeas(!showProductIdeas)}
+                        className="inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 w-full md:w-auto"
+                        style={{
+                          color: '#64748b',
+                          width: "180px",
+                          height: "80px",
+                          borderColor: "#e5e7eb",
+                          background: 'rgb(224, 224, 224)',
+                          boxShadow: '6px 6px 12px #b8b9be, -6px -6px 12px #ffffff'
+                        }}
+                      >
+                        {showProductIdeas ? 'Hide Product Ideas' : 'Product Ideas'}
+                      </Button></div></div>
 
-                  <div style={{ position: 'relative', width: '100px', height: '100px', margin: '30px auto' }}>
+                  <div style={{ position: 'relative', width: '100px', height: '100px', margin: '0px auto 30px' }}>
                     <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '20%', height: '20%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset  3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
                     <div style={{ position: 'absolute', top: '50%', left: 'calc(50% + 40px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
                     <div style={{ position: 'absolute', top: 'calc(50% - 35px)', left: 'calc(50% + 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
@@ -1030,8 +1175,30 @@ const McLuhanAnalyzer = () => {
               </SoftUICardContent>
             </SoftUICard>
           )}
-
-
+          {/* McLuhan Chatbot */}
+          {showChat && explorationResults && (
+            <McLuhanChatbot
+              technology={technology}
+              analysisResults={analysisResults}
+              explorationResults={explorationResults}
+              deepDiveResponses={deepDiveResponses}
+              timeline={parameters.timeline}
+              messages={chatHistory}
+              setMessages={setChatHistory}
+            />
+          )}
+/* Product Ideas Component */}
+{/* Product Ideas Component */}
+{showProductIdeas && analysisResults && (
+  <ProductIdeas
+    technology={technology}
+    analysisResults={analysisResults}
+    timeline={parameters.timeline}
+    savedIdeas={productIdeas}
+    setSavedIdeas={setProductIdeas}
+    autoGenerate={true} // Automatically generate ideas when component mounts
+  />
+)}
 
           {/* Report Section */}
           {showReport && explorationResults && (

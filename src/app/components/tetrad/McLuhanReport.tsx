@@ -176,9 +176,7 @@ const McLuhanReport: React.FC<McLuhanReportProps> = ({
               <p className="text-muted-foreground leading-relaxed">
                 {analysisResults.content.analysis}
               </p>
-              <div className="mt-4 text-sm text-muted-foreground">
-                Confidence Score: {(analysisResults.content.confidence * 100).toFixed(1)}%
-              </div>
+              
             </section>
 
             {/* Initial Analysis */}

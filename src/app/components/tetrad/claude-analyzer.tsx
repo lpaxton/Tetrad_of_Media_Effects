@@ -105,7 +105,7 @@ const ClaudeAnalyzer: React.FC<ClaudeAnalyzerProps> = ({
           disabled={loading || !technology}
           className="mt-4 w-full"
         >
-          Generate Claude Analysis
+          Generate Ollama Analysis
         </SoftUIButton>
       </SoftUICardContent>
     </SoftUICard>

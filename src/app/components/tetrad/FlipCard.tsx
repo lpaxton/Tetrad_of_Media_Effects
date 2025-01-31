@@ -27,7 +27,7 @@ const FlipCard: React.FC<FlipCardProps> = ({
             <SoftUICardHeader className="relative">
               <div className="flex items-center space-x-2">
                 {icon}
-                <SoftUICardTitle>{title}</SoftUICardTitle>
+                <SoftUICardTitle style={{fontFamily:'RobotoMono-Regular'}}>{title}</SoftUICardTitle>
               </div>
               <button
                 onClick={() => setIsFlipped(!isFlipped)}
@@ -49,7 +49,7 @@ const FlipCard: React.FC<FlipCardProps> = ({
             <SoftUICardHeader className="relative border-b border-slate-700">
               <div className="flex items-center space-x-2">
                 {icon}
-                <SoftUICardTitle className="text-slate-200">
+                <SoftUICardTitle className="text-slate-200" style={{fontFamily:'RobotoMono-Regular'}}>
                   {title} Counterpart
                 </SoftUICardTitle>
               </div>
