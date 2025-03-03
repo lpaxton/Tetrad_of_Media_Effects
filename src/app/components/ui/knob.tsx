@@ -8,6 +8,7 @@ interface KnobProps {
   max?: number;
   className?: string;
   disabled?: boolean;
+  step?: number;
   size?: number;
 }
 

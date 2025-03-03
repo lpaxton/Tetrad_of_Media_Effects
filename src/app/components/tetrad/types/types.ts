@@ -57,3 +57,58 @@ interface TetradCounterparts {
   retrieval: CounterpartContent;
   reversal: CounterpartContent;
 }
+
+// Add these types to your types.ts file
+
+export type Company = {
+  name: string;
+  description: string;
+  innovation?: string;
+  disruption?: string;
+  founded?: string;
+  initiative_year?: string;
+  funding?: string;
+  notable_development?: string;
+};
+
+export type DisruptiveCompaniesData = {
+  startups: Company[];
+  established_disruptors: Company[];
+  market_insight: string;
+  error?: string;
+};
+
+// Update your AnalysisContent type to include disruptiveCompanies
+export interface AnalysisContent {
+  enhancement: string[];
+  obsolescence: string[];
+  retrieval: string[];
+  reversal: string[];
+  considerations: {
+    enhancement: string;
+    obsolescence: string;
+    retrieval: string;
+    reversal: string;
+  };
+  counterpart?: {
+    enhancement: {
+      points: string[];
+      consideration: string;
+    };
+    obsolescence: {
+      points: string[];
+      consideration: string;
+    };
+    retrieval: {
+      points: string[];
+      consideration: string;
+    };
+    reversal: {
+      points: string[];
+      consideration: string;
+    };
+  };
+  analysis: string;
+  confidence: number;
+  disruptiveCompanies?: DisruptiveCompaniesData;
+}

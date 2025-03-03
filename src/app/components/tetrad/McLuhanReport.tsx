@@ -11,8 +11,7 @@ interface McLuhanReportProps {
   technology: string;
   analysisResults: any;
   explorationResults: any;
-  timeline: boolean;
-  parameters: any;
+  timeline: number;
   deepDiveResponses: {
     [category: string]: {
       [questionIndex: number]: string;
@@ -25,7 +24,6 @@ const McLuhanReport: React.FC<McLuhanReportProps> = ({
   analysisResults,
   explorationResults,
   timeline,
-  parameters,
   deepDiveResponses
 }) => {
   type TetradAspect = 'enhancement' | 'obsolescence' | 'retrieval' | 'reversal';
@@ -37,8 +35,8 @@ const McLuhanReport: React.FC<McLuhanReportProps> = ({
       { name: 'reversal' as TetradAspect, icon: <FlipHorizontal className="h-5 w-5" style={{ color: '#708de6' }} /> }
     ];
 
-  const generateCounterpartContent = (technology: string) => {
-    // Default counterpart analysis structure
+  // Fallback counterpart content if API response doesn't have it
+  const generateFallbackCounterpartContent = (technology: string) => {
     return {
       enhancement: {
         limitations: [
@@ -75,6 +73,27 @@ const McLuhanReport: React.FC<McLuhanReportProps> = ({
     };
   };
 
+  // Check if we have counterpart content from the API
+  const hasCounterpartContent = () => {
+    return analysisResults?.content?.counterpart !== undefined;
+  };
+
+  // Get counterpart points for an aspect
+  const getCounterpartPoints = (aspect: TetradAspect) => {
+    if (hasCounterpartContent() && analysisResults.content.counterpart[aspect]?.points) {
+      return analysisResults.content.counterpart[aspect].points;
+    }
+    return generateFallbackCounterpartContent(technology)[aspect].limitations;
+  };
+
+  // Get counterpart consideration for an aspect
+  const getCounterpartConsideration = (aspect: TetradAspect) => {
+    if (hasCounterpartContent() && analysisResults.content.counterpart[aspect]?.consideration) {
+      return analysisResults.content.counterpart[aspect].consideration;
+    }
+    return generateFallbackCounterpartContent(technology)[aspect].implications;
+  };
+
   const renderDeepDiveContent = (category: string, questionIndex: number) => {
     const response = deepDiveResponses[category]?.[questionIndex];
     if (!response) return null;
@@ -94,6 +113,7 @@ const McLuhanReport: React.FC<McLuhanReportProps> = ({
       </div>
     );
   };
+  
   const handleSavePDF = async () => {
     const report = document.querySelector('.mcluhan-report');
     if (!report) return;
@@ -125,10 +145,9 @@ const McLuhanReport: React.FC<McLuhanReportProps> = ({
       console.error('Error generating PDF:', error);
     }
   };
+
   return (
     <>
-      
-
       <SoftUICard id='full-report' className="mcluhan-report">
         <SoftUICardHeader>
           <div style={{ display: 'flex'}}><SoftUICardTitle className="text-2xl">
@@ -189,7 +208,7 @@ const McLuhanReport: React.FC<McLuhanReportProps> = ({
                       <div>
                         <h5 className="text-sm font-medium text-slate-600 mb-2">Potential Limitations:</h5>
                         <ul className="list-disc pl-5 space-y-2">
-                          {generateCounterpartContent(technology)[aspect.name].limitations.map((limitation: string, index: number) => (
+                          {getCounterpartPoints(aspect.name).map((limitation: string, index: number) => (
                             <li key={index} className="text-muted-foreground">{limitation}</li>
                           ))}
                         </ul>
@@ -197,7 +216,7 @@ const McLuhanReport: React.FC<McLuhanReportProps> = ({
                       <div>
                         <h5 className="text-sm font-medium text-slate-600 mb-2">Critical Considerations:</h5>
                         <p className="text-muted-foreground">
-                          {generateCounterpartContent(technology)[aspect.name].implications}
+                          {getCounterpartConsideration(aspect.name)}
                         </p>
                       </div>
                     </div>
@@ -258,9 +277,7 @@ const McLuhanReport: React.FC<McLuhanReportProps> = ({
               <p className="text-muted-foreground leading-relaxed">
                 This analysis of {technology} through McLuhan's tetrad framework reveals a complex interplay 
                 of effects across enhancement, obsolescence, retrieval, and reversal. The technology's impact 
-                spans from {parameters?.timeScope < 33 ? 'immediate' : parameters?.timeScope < 66 ? 'balanced' : 'long-term'} effects, 
-                with {parameters?.scale < 33 ? 'individual' : parameters?.scale < 66 ? 'mixed' : 'societal'} implications, 
-                examined through a {parameters?.depth < 33 ? 'practical' : parameters?.depth < 66 ? 'balanced' : 'philosophical'} lens.
+                spans immediate to long-term effects with individual to societal implications.
               </p>
             </section>
 

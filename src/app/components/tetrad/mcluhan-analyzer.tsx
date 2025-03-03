@@ -12,6 +12,7 @@ import { AnalysisParams } from './types/types';
 import QuestionWithDeepDive from './QuestionWithDeepDive';
 import { ExplorationResponse } from './types/types';
 import { Knob } from '../ui/knob';
+import DisruptiveCompaniesCard from './DisruptiveCompaniesCard';
 
 import {
   Maximize2,    // For Enhancement
@@ -258,11 +259,11 @@ const McLuhanAnalyzer = () => {
           {/* Analysis Parameters */}
           <SoftUICard id="analysis-parameters">
             <SoftUICardHeader>
-              <SoftUICardTitle style={{textAlign:"center", paddingBottom:"20px"}}>Analysis Parameters</SoftUICardTitle>
+              <SoftUICardTitle style={{ textAlign: "center", paddingBottom: "20px" }}>Analysis Parameters</SoftUICardTitle>
               <label className="text-sm font-medium" style={{
                 float: 'left',
                 fontFamily: 'monospace',
-                color: '#4a4a4a', fontWeight:"900"
+                color: '#4a4a4a', fontWeight: "900"
               }}>Technology or Medium to Analyze</label>
             </SoftUICardHeader>
             <SoftUICardContent>
@@ -285,7 +286,7 @@ const McLuhanAnalyzer = () => {
                     placeholder="e.g., Smartphone, Social Media, Virtual Reality"
                   />
                 </div>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6" style={{ margin: "0px" }}>
                   {/* Time Scope Knob */}
 
@@ -305,19 +306,19 @@ const McLuhanAnalyzer = () => {
                       <div className="flex justify-between w-full text-xs text-muted-foreground mt-2">
                         <span>Immediate</span>
                         <label className="text-sm font-medium" style={{
-                    textAlign: 'center',
-                    fontFamily: 'monospace',
-                    color: '#4a4a4a', fontWeight:"900",marginTop: "40px"
-                  }}>TIME SCOPE</label>
+                          textAlign: 'center',
+                          fontFamily: 'monospace',
+                          color: '#4a4a4a', fontWeight: "900", marginTop: "40px"
+                        }}>TIME SCOPE</label>
                         <span>Long-term</span>
                       </div>
-                      
+
                       <div style={{
                         backgroundColor: '#ddd9c6',
                         border: '1px solid',
                         width: '220px',
-                        
-                        minHeight: '60px',
+
+                        minHeight: '80px',
                         boxShadow: '#9199a2 2px 2px 2px inset, #caba7b -2px -2px 11px inset'
                       }}>
                         <p className="text-sm text-muted-foreground" style={{
@@ -347,19 +348,19 @@ const McLuhanAnalyzer = () => {
                       <div className="flex justify-between w-full text-xs text-muted-foreground mt-2">
                         <span>Individual</span>
                         <label className="text-sm font-medium" style={{
-                    textAlign: 'center',
-                    fontFamily: 'monospace',
-                    color: '#4a4a4a', fontWeight:"900", marginTop: "40px"
-                  }}>IMPACT SCALE</label>
+                          textAlign: 'center',
+                          fontFamily: 'monospace',
+                          color: '#4a4a4a', fontWeight: "900", marginTop: "40px"
+                        }}>IMPACT SCALE</label>
                         <span>Societal</span>
                       </div>
-                      
+
                       <div style={{
                         backgroundColor: '#ddd9c6',
                         border: '1px solid',
                         width: '220px',
-                        
-                        minHeight: '60px',
+
+                        minHeight: '80px',
                         boxShadow: '#9199a2 2px 2px 2px inset, #caba7b -2px -2px 11px inset'
                       }}>
                         <p className="text-sm text-muted-foreground" style={{
@@ -389,19 +390,19 @@ const McLuhanAnalyzer = () => {
                       <div className="flex justify-between w-full text-xs text-muted-foreground mt-2">
                         <span>Practical</span>
                         <label className="text-sm font-medium" style={{
-                    textAlign: 'center',
-                    fontFamily: 'monospace',
-                    color: '#4a4a4a', fontWeight:"900", marginTop: "40px"
-                  }}>ANALYSIS DEPTH</label>
+                          textAlign: 'center',
+                          fontFamily: 'monospace',
+                          color: '#4a4a4a', fontWeight: "900", marginTop: "40px"
+                        }}>ANALYSIS DEPTH</label>
                         <span>Philosophical</span>
                       </div>
-                      
+
                       <div style={{
                         backgroundColor: '#ddd9c6',
                         border: '1px solid',
                         width: '220px',
-                        
-                        minHeight: '60px',
+
+                        minHeight: '80px',
                         boxShadow: '#9199a2 2px 2px 2px inset, #caba7b -2px -2px 11px inset'
                       }}>
                         <p className="text-sm text-muted-foreground" style={{
@@ -423,7 +424,7 @@ const McLuhanAnalyzer = () => {
                     <label className="text-sm font-medium" style={{
                       float: 'left',
                       fontFamily: 'monospace',
-                      color: '#4a4a4a', fontWeight:"900", paddingBottom: "20px", textAlign: "center"
+                      color: '#4a4a4a', fontWeight: "900", paddingBottom: "20px", textAlign: "center"
                     }}>ANALYSIS TIMELINE</label>
 
                     <div className="sc-hWWBcw frWHZL">
@@ -433,7 +434,7 @@ const McLuhanAnalyzer = () => {
                         min={2025}
                         max={2055}
                         step={1}
-                      /><div className="flex justify-between text-xs text-muted-foreground" style={{ marginTop: "20px" }}><span>More Focused</span><p className="text-sm text-muted-foreground"></p><span>More Creative</span></div>
+                      /><div className="flex justify-between text-xs text-muted-foreground" style={{ marginTop: "20px" }}><span>2025</span><p className="text-sm text-muted-foreground"></p><span>2055</span></div>
                       <span className="text-sm text-muted-foreground w-16">
                         <div style={{
                           backgroundColor: '#ddd9c6',
@@ -462,7 +463,7 @@ const McLuhanAnalyzer = () => {
                     <label className="text-sm font-medium" style={{
                       float: 'left',
                       fontFamily: 'monospace',
-                      color: '#4a4a4a', fontWeight:"900", paddingBottom: "20px", textAlign: "center"
+                      color: '#4a4a4a', fontWeight: "900", paddingBottom: "20px", textAlign: "center"
                     }}>LLM TEMPERATURE</label>
 
                     <Slider
@@ -506,8 +507,8 @@ const McLuhanAnalyzer = () => {
                     <label className="text-sm font-medium" style={{
                       float: 'left',
                       fontFamily: 'monospace',
-                      color: '#4a4a4a', fontWeight:"900", textAlign: "center"
-                  }}> SELECT LLM</label>
+                      color: '#4a4a4a', fontWeight: "900", textAlign: "center"
+                    }}> SELECT LLM</label>
                     <div className="flex items-center space-x-2" style={{ width: "fit-content" }}>
 
                       <Switch
@@ -578,37 +579,33 @@ const McLuhanAnalyzer = () => {
                         <div className="mt-4 pt-4 border-t border-gray-200">
                           <h3 className="text-sm font-medium mb-2">Critical Considerations:</h3>
                           <p className="text-muted-foreground">
-                            {generateCounterpartContent(technology).enhancement.implications}
+                            {analysisResults.content.considerations.enhancement}
                           </p>
                         </div>
                       </div>
                     }
                     backContent={
-                      <div className="p-4 h-full">
-                        <div className="space-y-4">
-                          <div>
-                            <h3 className="text-sm font-medium mb-2 text-slate-600">Potential Limitations:</h3>
-                            <ul className="list-disc pl-5 space-y-2 ">
-                              {generateCounterpartContent(technology).enhancement.limitations.map((limitation, index) => (
-                                <li key={index}>{limitation}</li>
-                              ))}
-                            </ul>
-                          </div>
-                          <div>
-                            <h3 className="text-sm font-medium mb-2">Critical Considerations:</h3>
-                            <p className="">
-                              {generateCounterpartContent(technology).enhancement.implications}
-                            </p>
-                          </div>
+                      <div className="space-y-4">
+                        <ul className="list-disc pl-5 space-y-2">
+                          {analysisResults.content?.counterpart?.enhancement?.points?.map((item: string, index: number) => (
+                            <li key={index} className="text-muted-foreground">{item}</li>
+                          ))}
+                        </ul>
+                        <div className="mt-4 pt-4 border-t border-gray-200">
+                          <h3 className="text-sm font-medium mb-2">Critical Considerations:</h3>
+                          <p className="text-muted-foreground">
+                            {analysisResults.content?.counterpart?.enhancement?.consideration}
+                          </p>
                         </div>
                       </div>
                     }
                   />
 
                   {/* Obsolescence */}
+
                   <FlipCard
                     title="Obsolescence"
-                    icon={<MinusCircle className="h-5 w-5" style={{ color: '#708de6' }} />}
+                    icon={<Maximize2 className="h-5 w-5" style={{ color: '#708de6' }} />}
                     frontContent={
                       <div className="space-y-4">
                         <ul className="list-disc pl-5 space-y-2">
@@ -619,28 +616,23 @@ const McLuhanAnalyzer = () => {
                         <div className="mt-4 pt-4 border-t border-gray-200">
                           <h3 className="text-sm font-medium mb-2">Critical Considerations:</h3>
                           <p className="text-muted-foreground">
-                            {generateCounterpartContent(technology).obsolescence.implications}
+                            {analysisResults.content.considerations.obsolescence}
                           </p>
                         </div>
                       </div>
                     }
                     backContent={
-                      <div className="p-4 h-full">
-                        <div className="space-y-4">
-                          <div>
-                            <h3 className="text-sm font-medium mb-2">Potential Limitations:</h3>
-                            <ul className="list-disc pl-5 space-y-2 ">
-                              {generateCounterpartContent(technology).obsolescence.limitations.map((limitation, index) => (
-                                <li key={index}>{limitation}</li>
-                              ))}
-                            </ul>
-                          </div>
-                          <div>
-                            <h3 className="text-sm font-medium mb-2">Critical Considerations:</h3>
-                            <p className="">
-                              {generateCounterpartContent(technology).obsolescence.implications}
-                            </p>
-                          </div>
+                      <div className="space-y-4">
+                        <ul className="list-disc pl-5 space-y-2">
+                          {analysisResults.content?.counterpart?.obsolescence?.points?.map((item: string, index: number) => (
+                            <li key={index} className="text-muted-foreground">{item}</li>
+                          ))}
+                        </ul>
+                        <div className="mt-4 pt-4 border-t border-gray-200">
+                          <h3 className="text-sm font-medium mb-2">Critical Considerations:</h3>
+                          <p className="text-muted-foreground">
+                            {analysisResults.content?.counterpart?.obsolescence?.consideration}
+                          </p>
                         </div>
                       </div>
                     }
@@ -649,7 +641,7 @@ const McLuhanAnalyzer = () => {
                   {/* Retrieval */}
                   <FlipCard
                     title="Retrieval"
-                    icon={<RotateCcw className="h-5 w-5" style={{ color: '#708de6' }} />}
+                    icon={<Maximize2 className="h-5 w-5" style={{ color: '#708de6' }} />}
                     frontContent={
                       <div className="space-y-4">
                         <ul className="list-disc pl-5 space-y-2">
@@ -660,28 +652,23 @@ const McLuhanAnalyzer = () => {
                         <div className="mt-4 pt-4 border-t border-gray-200">
                           <h3 className="text-sm font-medium mb-2">Critical Considerations:</h3>
                           <p className="text-muted-foreground">
-                            {generateCounterpartContent(technology).retrieval.implications}
+                            {analysisResults.content.considerations.retrieval}
                           </p>
                         </div>
                       </div>
                     }
                     backContent={
-                      <div className="p-4 h-full">
-                        <div className="space-y-4">
-                          <div>
-                            <h3 className="text-sm font-medium mb-2">Potential Limitations:</h3>
-                            <ul className="list-disc pl-5 space-y-2 ">
-                              {generateCounterpartContent(technology).retrieval.limitations.map((limitation, index) => (
-                                <li key={index}>{limitation}</li>
-                              ))}
-                            </ul>
-                          </div>
-                          <div>
-                            <h3 className="text-sm font-medium mb-2">Critical Considerations:</h3>
-                            <p className="">
-                              {generateCounterpartContent(technology).retrieval.implications}
-                            </p>
-                          </div>
+                      <div className="space-y-4">
+                        <ul className="list-disc pl-5 space-y-2">
+                          {analysisResults.content?.counterpart?.retrieval?.points?.map((item: string, index: number) => (
+                            <li key={index} className="text-muted-foreground">{item}</li>
+                          ))}
+                        </ul>
+                        <div className="mt-4 pt-4 border-t border-gray-200">
+                          <h3 className="text-sm font-medium mb-2">Critical Considerations:</h3>
+                          <p className="text-muted-foreground">
+                            {analysisResults.content?.counterpart?.retrieval?.consideration}
+                          </p>
                         </div>
                       </div>
                     }
@@ -690,7 +677,7 @@ const McLuhanAnalyzer = () => {
                   {/* Reversal */}
                   <FlipCard
                     title="Reversal"
-                    icon={<FlipHorizontal className="h-5 w-5" style={{ color: '#708de6' }} />}
+                    icon={<Maximize2 className="h-5 w-5" style={{ color: '#708de6' }} />}
                     frontContent={
                       <div className="space-y-4">
                         <ul className="list-disc pl-5 space-y-2">
@@ -701,28 +688,23 @@ const McLuhanAnalyzer = () => {
                         <div className="mt-4 pt-4 border-t border-gray-200">
                           <h3 className="text-sm font-medium mb-2">Critical Considerations:</h3>
                           <p className="text-muted-foreground">
-                            {generateCounterpartContent(technology).reversal.implications}
+                            {analysisResults.content.considerations.reversal}
                           </p>
                         </div>
                       </div>
                     }
                     backContent={
-                      <div className="p-4 h-full">
-                        <div className="space-y-4">
-                          <div>
-                            <h3 className="text-sm font-medium mb-2">Potential Limitations:</h3>
-                            <ul className="list-disc pl-5 space-y-2 ">
-                              {generateCounterpartContent(technology).reversal.limitations.map((limitation, index) => (
-                                <li key={index}>{limitation}</li>
-                              ))}
-                            </ul>
-                          </div>
-                          <div>
-                            <h3 className="text-sm font-medium mb-2">Critical Considerations:</h3>
-                            <p className="">
-                              {generateCounterpartContent(technology).reversal.implications}
-                            </p>
-                          </div>
+                      <div className="space-y-4">
+                        <ul className="list-disc pl-5 space-y-2">
+                          {analysisResults.content?.counterpart?.reversal?.points?.map((item: string, index: number) => (
+                            <li key={index} className="text-muted-foreground">{item}</li>
+                          ))}
+                        </ul>
+                        <div className="mt-4 pt-4 border-t border-gray-200">
+                          <h3 className="text-sm font-medium mb-2">Critical Considerations:</h3>
+                          <p className="text-muted-foreground">
+                            {analysisResults.content?.counterpart?.reversal?.consideration}
+                          </p>
                         </div>
                       </div>
                     }
@@ -754,14 +736,32 @@ const McLuhanAnalyzer = () => {
                           </span>
                         </div>
                       </div>
+                      
                     </SoftUICardContent>
                   </SoftUICard>
+                </div>
+
+                {/* Analysis Summary */}
+                <div className="mt-6" style={{
+                  backgroundColor: '#ddd9c6',
+                  border: '1px solid',
+                  padding: '5px',
+                  margin: '30px auto 20px',
+                  minHeight: '60px',
+                  boxShadow: '#9199a2 2px 2px 2px inset, #caba7b -2px -2px 11px inset'
+                }}>
+                  
+                    
+                    <DisruptiveCompaniesCard data={analysisResults.content.disruptiveCompanies} />
+                      
+                    
+                  
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6" style={{ margin: "0px" }}>
 
 
-                <div style={{ position: 'relative', width: '100px', height: '100px', margin: '30px auto' }}>
+                  <div style={{ position: 'relative', width: '100px', height: '100px', margin: '30px auto' }}>
                     <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '20%', height: '20%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
                     <div style={{ position: 'absolute', top: '50%', left: 'calc(50% + 40px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
                     <div style={{ position: 'absolute', top: 'calc(50% - 35px)', left: 'calc(50% + 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
@@ -817,13 +817,13 @@ const McLuhanAnalyzer = () => {
                 <div className="grid grid-cols-1 md:grid-cols-1 gap-6" style={{ gridAutoRows: "auto" }}>
                   {/* Enhancement */}
                   <SoftUICard style={{
-                  backgroundColor: '#ddd9c6',
-                  border: '1px solid',
-                  padding: '15px',
-                  margin: '30px auto 20px',
-                  minHeight: '60px',
-                  boxShadow: '#9199a2 2px 2px 2px inset, #caba7b -2px -2px 11px inset'
-                }}>
+                    backgroundColor: '#ddd9c6',
+                    border: '1px solid',
+                    padding: '15px',
+                    margin: '30px auto 20px',
+                    minHeight: '60px',
+                    boxShadow: '#9199a2 2px 2px 2px inset, #caba7b -2px -2px 11px inset'
+                  }}>
                     <SoftUICardHeader>
                       <div className="flex items-center space-x-2" >
                         <Maximize2 className="h-5 w-5" style={{ color: '#708de6' }} />
@@ -859,13 +859,13 @@ const McLuhanAnalyzer = () => {
 
                   {/* Obsolescence */}
                   <SoftUICard style={{
-                  backgroundColor: '#ddd9c6',
-                  border: '1px solid',
-                  padding: '15px',
-                  margin: '30px auto 20px',
-                  minHeight: '60px',
-                  boxShadow: '#9199a2 2px 2px 2px inset, #caba7b -2px -2px 11px inset'
-                }}>
+                    backgroundColor: '#ddd9c6',
+                    border: '1px solid',
+                    padding: '15px',
+                    margin: '30px auto 20px',
+                    minHeight: '60px',
+                    boxShadow: '#9199a2 2px 2px 2px inset, #caba7b -2px -2px 11px inset'
+                  }}>
                     <SoftUICardHeader>
                       <div className="flex items-center space-x-2">
                         <MinusCircle className="h-5 w-5" style={{ color: '#708de6' }} />
@@ -900,13 +900,13 @@ const McLuhanAnalyzer = () => {
 
                   {/* Retrieval */}
                   <SoftUICard style={{
-                  backgroundColor: '#ddd9c6',
-                  border: '1px solid',
-                  padding: '15px',
-                  margin: '30px auto 20px',
-                  minHeight: '60px',
-                  boxShadow: '#9199a2 2px 2px 2px inset, #caba7b -2px -2px 11px inset'
-                }}>
+                    backgroundColor: '#ddd9c6',
+                    border: '1px solid',
+                    padding: '15px',
+                    margin: '30px auto 20px',
+                    minHeight: '60px',
+                    boxShadow: '#9199a2 2px 2px 2px inset, #caba7b -2px -2px 11px inset'
+                  }}>
                     <SoftUICardHeader>
                       <div className="flex items-center space-x-2">
                         <RotateCcw className="h-5 w-5" style={{ color: '#708de6' }} />
@@ -939,13 +939,13 @@ const McLuhanAnalyzer = () => {
                     </SoftUICardContent>
                   </SoftUICard>
                   <SoftUICard style={{
-                  backgroundColor: '#ddd9c6',
-                  border: '1px solid',
-                  padding: '15px',
-                  margin: '30px auto 20px',
-                  minHeight: '60px',
-                  boxShadow: '#9199a2 2px 2px 2px inset, #caba7b -2px -2px 11px inset'
-                }}>
+                    backgroundColor: '#ddd9c6',
+                    border: '1px solid',
+                    padding: '15px',
+                    margin: '30px auto 20px',
+                    minHeight: '60px',
+                    boxShadow: '#9199a2 2px 2px 2px inset, #caba7b -2px -2px 11px inset'
+                  }}>
                     <SoftUICardHeader>
                       <div className="flex items-center space-x-2">
                         <FlipHorizontal className="h-5 w-5" style={{ color: '#708de6' }} />
@@ -983,44 +983,44 @@ const McLuhanAnalyzer = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6" style={{ margin: "0px" }}>
 
 
-<div style={{ position: 'relative', width: '100px', height: '100px', margin: '30px auto' }}>
-    <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '20%', height: '20%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
-    <div style={{ position: 'absolute', top: '50%', left: 'calc(50% + 40px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
-    <div style={{ position: 'absolute', top: 'calc(50% - 35px)', left: 'calc(50% + 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
-    <div style={{ position: 'absolute', top: 'calc(50% - 35px)', left: 'calc(50% - 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
-    <div style={{ position: 'absolute', top: '50%', left: 'calc(50% - 40px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
-    <div style={{ position: 'absolute', top: 'calc(50% + 35px)', left: 'calc(50% - 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
-    <div style={{ position: 'absolute', top: 'calc(50% + 35px)', left: 'calc(50% + 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
-  </div>
-
-
-
-  <div className="mt-6">
-                  <div className="flex justify-center">
-                    <Button
-                      onClick={() => setShowReport(!showReport)}
-                      className="w-full md:w-auto"
-                      style={{ color: '#64748b', width: "240px", height: "120px", borderColor: "#e5e7eb" }}
-                    >
-                      {showReport ? 'Hide Report' : 'Generate Complete Report'}
-                    </Button>
+                  <div style={{ position: 'relative', width: '100px', height: '100px', margin: '30px auto' }}>
+                    <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '20%', height: '20%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
+                    <div style={{ position: 'absolute', top: '50%', left: 'calc(50% + 40px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
+                    <div style={{ position: 'absolute', top: 'calc(50% - 35px)', left: 'calc(50% + 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
+                    <div style={{ position: 'absolute', top: 'calc(50% - 35px)', left: 'calc(50% - 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
+                    <div style={{ position: 'absolute', top: '50%', left: 'calc(50% - 40px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
+                    <div style={{ position: 'absolute', top: 'calc(50% + 35px)', left: 'calc(50% - 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
+                    <div style={{ position: 'absolute', top: 'calc(50% + 35px)', left: 'calc(50% + 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
                   </div>
+
+
+
+                  <div className="mt-6">
+                    <div className="flex justify-center">
+                      <Button
+                        onClick={() => setShowReport(!showReport)}
+                        className="w-full md:w-auto"
+                        style={{ color: '#64748b', width: "240px", height: "120px", borderColor: "#e5e7eb" }}
+                      >
+                        {showReport ? 'Hide Report' : 'Generate Complete Report'}
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div style={{ position: 'relative', width: '100px', height: '100px', margin: '30px auto' }}>
+                    <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '20%', height: '20%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset  3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
+                    <div style={{ position: 'absolute', top: '50%', left: 'calc(50% + 40px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
+                    <div style={{ position: 'absolute', top: 'calc(50% - 35px)', left: 'calc(50% + 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
+                    <div style={{ position: 'absolute', top: 'calc(50% - 35px)', left: 'calc(50% - 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
+                    <div style={{ position: 'absolute', top: '50%', left: 'calc(50% - 40px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
+                    <div style={{ position: 'absolute', top: 'calc(50% + 35px)', left: 'calc(50% - 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
+                    <div style={{ position: 'absolute', top: 'calc(50% + 35px)', left: 'calc(50% + 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
+                  </div>
+
                 </div>
 
-  <div style={{ position: 'relative', width: '100px', height: '100px', margin: '30px auto' }}>
-    <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '20%', height: '20%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset  3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
-    <div style={{ position: 'absolute', top: '50%', left: 'calc(50% + 40px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
-    <div style={{ position: 'absolute', top: 'calc(50% - 35px)', left: 'calc(50% + 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
-    <div style={{ position: 'absolute', top: 'calc(50% - 35px)', left: 'calc(50% - 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
-    <div style={{ position: 'absolute', top: '50%', left: 'calc(50% - 40px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
-    <div style={{ position: 'absolute', top: 'calc(50% + 35px)', left: 'calc(50% - 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
-    <div style={{ position: 'absolute', top: 'calc(50% + 35px)', left: 'calc(50% + 20px)', transform: 'translate(-50%, -50%)', width: '15%', height: '15%', borderRadius: '50%', background: 'linear-gradient(145deg,rgb(164, 164, 164),rgb(203, 203, 203))', boxShadow: 'inset 3px 3px 6px rgba(0,0,0,0.2), -1px -1px 4px rgba(255,255,255,0.1)' }}></div>
-  </div>
-
-</div>
 
 
-                
 
 
 
