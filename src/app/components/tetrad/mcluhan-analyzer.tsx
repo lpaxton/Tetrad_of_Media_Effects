@@ -17,7 +17,7 @@ import McLuhanChatbot from './McLuhanChatbot';
 import ProductIdeas from './ProductIdeasComponent';
 import { MessageSquare } from 'lucide-react';
 import Image from 'next/image';
-import mmHeadImage from './images/mm-world.svg';
+import mmHeadImage from './mm-world.svg';
 
 
 import {
@@ -668,6 +668,30 @@ const McLuhanAnalyzer = () => {
                 
               </SoftUICardHeader>
               <SoftUICardContent>
+                {/* Analysis Summary */}
+                <div className="mt-6" style={{
+                  backgroundColor: '#ddd9c6',
+                  border: '1px solid',
+                  padding: '5px',
+                  margin: '30px auto 20px',
+                  minHeight: '60px',
+                  boxShadow: '#9199a2 2px 2px 2px inset, #caba7b -2px -2px 11px inset'
+                }}>
+                  <SoftUICard >
+                    <SoftUICardHeader>
+                      <SoftUICardTitle>Analysis Summary of <strong>{technology}</strong></SoftUICardTitle>
+                    </SoftUICardHeader>
+                    <SoftUICardContent >
+                      <div className="space-y-4" >
+                        <p className="text-muted-foreground">
+                          {analysisResults.content.analysis}
+                        </p>
+                        
+                      </div>
+
+                    </SoftUICardContent>
+                  </SoftUICard>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6" style={{
                   backgroundColor: '#ddd9c6',
                   border: '1px solid',
@@ -822,30 +846,7 @@ const McLuhanAnalyzer = () => {
                   />
                 </div>
 
-                {/* Analysis Summary */}
-                <div className="mt-6" style={{
-                  backgroundColor: '#ddd9c6',
-                  border: '1px solid',
-                  padding: '5px',
-                  margin: '30px auto 20px',
-                  minHeight: '60px',
-                  boxShadow: '#9199a2 2px 2px 2px inset, #caba7b -2px -2px 11px inset'
-                }}>
-                  <SoftUICard >
-                    <SoftUICardHeader>
-                      <SoftUICardTitle>Analysis Summary</SoftUICardTitle>
-                    </SoftUICardHeader>
-                    <SoftUICardContent >
-                      <div className="space-y-4" >
-                        <p className="text-muted-foreground">
-                          {analysisResults.content.analysis}
-                        </p>
-                        
-                      </div>
-
-                    </SoftUICardContent>
-                  </SoftUICard>
-                </div>
+                
 
                 {/* Analysis Summary */}
                 <div className="mt-6" style={{
