@@ -1,6 +1,6 @@
 // src/app/api/mcluhan-chatbot/route.ts
 import { NextRequest, NextResponse } from 'next/server';
-import OpenAI from 'openai';
+import { generateText } from '@/app/lib/llm';
 
 function generateMcLuhanPrompt(message: string, context: any, chatHistory: any[]) {
   // Convert chat history to a string format for prompt inclusion
@@ -61,59 +61,16 @@ export async function POST(request: NextRequest) {
     const { message, context, chatHistory } = await request.json();
     console.log('Received message request for McLuhan chat:', { message, technology: context.technology });
 
-    const apiKey = process.env.FLAI_API_KEY;
-    if (!apiKey) {
-      throw new Error('FLAI API key not found in environment variables');
-    }
-
-    const openai = new OpenAI({
-      baseURL: process.env.FLAI_API_BASE_URL || 'https://flai-dev.fmr.com/api/',
-      apiKey: apiKey,
-      defaultHeaders: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      }
+    // Generate McLuhan's response
+    console.log('Generating McLuhan response...');
+    const responseContent = await generateText({
+      system:
+        "You are Marshall McLuhan, the famous media theorist. Respond to users with intellectual, provocative insights about media theory and technology's impact on society.",
+      prompt: generateMcLuhanPrompt(message, context, chatHistory),
     });
 
-    try {
-      // Generate McLuhan's response
-      console.log('Generating McLuhan response...');
-      const mcluhanResponse = await openai.chat.completions.create({
-        model: "meta-llama/Llama-3.3-70B-Instruct:latest",
-        messages: [
-          {
-            role: "system",
-            content: "You are Marshall McLuhan, the famous media theorist. Respond to users with intellectual, provocative insights about media theory and technology's impact on society."
-          },
-          {
-            role: "user",
-            content: generateMcLuhanPrompt(message, context, chatHistory)
-          }
-        ],
-        temperature: 0.7,
-      });
-
-      if (!mcluhanResponse.choices[0].message.content) {
-        throw new Error('No content in model response');
-      }
-
-      const responseContent = mcluhanResponse.choices[0].message.content;
-      console.log('McLuhan response generated:', responseContent.substring(0, 100) + '...');
-
-      return NextResponse.json({ content: responseContent });
-
-    } catch (error: any) {
-      console.error('API call error:', error);
-      return NextResponse.json({
-        error: 'API call failed',
-        details: {
-          message: error.message,
-          status: error.status,
-          code: error.code
-        }
-      }, { status: error.status || 500 });
-    }
-    
+    console.log('McLuhan response generated:', responseContent.substring(0, 100) + '...');
+    return NextResponse.json({ content: responseContent });
   } catch (error) {
     console.error('McLuhan chatbot error:', error);
     return NextResponse.json(

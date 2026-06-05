@@ -32,7 +32,6 @@ import FlipCard from './FlipCard';
 import { generateCounterpartContent } from './counterpartContent';
 import McLuhanReport from './McLuhanReport';
 import './flip-card.css';
-import { display } from 'html2canvas/dist/types/css/property-descriptors/display';
 
 type NavSection = {
   id: string;
@@ -1123,13 +1122,6 @@ const McLuhanAnalyzer = () => {
                           borderColor: "#e5e7eb",
                           background: 'rgb(224, 224, 224)',
                           boxShadow: '6px 6px 12px #b8b9be, -6px -6px 12px #ffffff',
-                          hover: {
-                            boxShadow: '8px 8px 16px #b8b9be, -8px -8px 16px #ffffff'
-                          },
-                          active: {
-                            boxShadow: 'inset 6px 6px 12px #b8b9be, inset -6px -6px 12px #ffffff',
-                            transform: 'scale(0.96)'
-                          }
                         }}
                       >
                         {showChat ? 'Hide McLuhan Chat' : 'Chat with McLuhan'}
@@ -1188,7 +1180,6 @@ const McLuhanAnalyzer = () => {
               setMessages={setChatHistory}
             />
           )}
-/* Product Ideas Component */}
 {/* Product Ideas Component */}
 {showProductIdeas && analysisResults && (
   <ProductIdeas

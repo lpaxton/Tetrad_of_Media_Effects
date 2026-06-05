@@ -1,19 +1,7 @@
 import { NextResponse } from 'next/server';
-import { AnalysisParams, AnalysisResponse } from '@/app/components/tetrad/types/types';
-import OpenAI from 'openai';
-
-function cleanJsonResponse(content: string): string {
-  // Remove markdown code blocks if present
-  let cleaned = content.replace(/^```json\n?/, '').replace(/^```\n?/, '').replace(/\n?```$/, '');
-  
-  // Remove any leading/trailing whitespace
-  cleaned = cleaned.trim();
-  
-  // Log the cleaned content for debugging
-  console.log('Cleaned content:', cleaned);
-  
-  return cleaned;
-}
+import { AnalysisParams } from '@/app/components/tetrad/types/types';
+import { generateJSON } from '@/app/lib/llm';
+import { TETRAD_SCHEMA, COUNTERPART_SCHEMA } from '@/app/lib/schemas';
 
 function generatePrompt(params: AnalysisParams) {
   const { technology, parameters, temperature } = params;
@@ -185,115 +173,36 @@ export async function POST(request: Request) {
     const params: AnalysisParams = await request.json();
     console.log('Received parameters:', params);
 
-    const apiKey = process.env.FLAI_API_KEY;
-    if (!apiKey) {
-      throw new Error('FLAI API key not found in environment variables');
-    }
-
-    const openai = new OpenAI({
-      baseURL: process.env.FLAI_API_BASE_URL || 'https://flai-dev.fmr.com/api/',
-      apiKey: apiKey,
-      defaultHeaders: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      }
+    // Step 1: Generate the main tetrad analysis
+    console.log('Generating main analysis...');
+    const parsedMainContent = await generateJSON<Record<string, unknown>>({
+      system: "You are an expert in media theory and McLuhan's tetrad analysis.",
+      prompt: generatePrompt(params),
+      schema: TETRAD_SCHEMA,
+      prefer: 'ollama',
     });
 
+    // Step 2: Generate the counterpart analysis
+    console.log('Generating counterpart analysis...');
     try {
-      // Step 1: Generate the main tetrad analysis
-      console.log('Generating main analysis...');
-      const mainResponse = await openai.chat.completions.create({
-        model: "meta-llama/Llama-3.3-70B-Instruct:latest",
-        messages: [
-          {
-            role: "system",
-            content: "You are an expert in media theory and McLuhan's tetrad analysis. Always return ONLY pure JSON without any markdown formatting or code blocks."
-          },
-          {
-            role: "user",
-            content: generatePrompt(params)
-          }
-        ],
-        temperature: params.temperature || 0.7,
+      const parsedCounterpartContent = await generateJSON({
+        system:
+          'Generate counterpart perspectives and balancing considerations that offer alternative viewpoints to the main McLuhan tetrad analysis.',
+        prompt: generateCounterpartPrompt(parsedMainContent, params.technology),
+        schema: COUNTERPART_SCHEMA,
+        prefer: 'ollama',
       });
 
-      if (!mainResponse.choices[0].message.content) {
-        throw new Error('No content in main model response');
-      }
-
-      // Clean and parse the main response
-      console.log('Raw main response content:', mainResponse.choices[0].message.content);
-      const cleanedMainContent = cleanJsonResponse(mainResponse.choices[0].message.content);
-      
-      let parsedMainContent;
-      try {
-        parsedMainContent = JSON.parse(cleanedMainContent);
-      } catch (parseError) {
-        console.error('JSON Parse Error for main content:', cleanedMainContent);
-        console.error('Parse error details:', parseError);
-        throw new Error(`Failed to parse main model response: ${parseError.message}`);
-      }
-
-      // Step 2: Generate the counterpart analysis
-      console.log('Generating counterpart analysis...');
-      const counterpartResponse = await openai.chat.completions.create({
-        model: "meta-llama/Llama-3.3-70B-Instruct:latest",
-        messages: [
-          {
-            role: "system",
-            content: "Generate counterpart perspectives and balancing considerations that offer alternative viewpoints to the main McLuhan tetrad analysis."
-          },
-          {
-            role: "user",
-            content: generateCounterpartPrompt(parsedMainContent, params.technology)
-          }
-        ],
-        temperature: Math.min((params.temperature || 0.7) + 0.1, 0.9), // Slightly higher temperature for more creative alternatives
-      });
-
-      if (!counterpartResponse.choices[0].message.content) {
-        throw new Error('No content in counterpart model response');
-      }
-
-      // Clean and parse the counterpart response
-      console.log('Raw counterpart response content:', counterpartResponse.choices[0].message.content);
-      const cleanedCounterpartContent = cleanJsonResponse(counterpartResponse.choices[0].message.content);
-      
-      let parsedCounterpartContent;
-      try {
-        parsedCounterpartContent = JSON.parse(cleanedCounterpartContent);
-      } catch (parseError) {
-        console.error('JSON Parse Error for counterpart content:', cleanedCounterpartContent);
-        console.error('Parse error details:', parseError);
-        
-        // If counterpart parsing fails, continue with just the main content
-        console.warn('Continuing with only main content due to counterpart parsing failure');
-        return NextResponse.json({ 
-          content: parsedMainContent,
-          warning: 'Counterpart content generation failed'
-        });
-      }
-
-      // Step 3: Combine both analyses and return
-      const combinedContent = {
-        ...parsedMainContent,
-        counterpart: parsedCounterpartContent
-      };
-
-      return NextResponse.json({ content: combinedContent });
-
-    } catch (error: any) {
-      console.error('API call error:', error);
       return NextResponse.json({
-        error: 'API call failed',
-        details: {
-          message: error.message,
-          status: error.status,
-          code: error.code
-        }
-      }, { status: error.status || 500 });
+        content: { ...parsedMainContent, counterpart: parsedCounterpartContent },
+      });
+    } catch (counterpartError) {
+      console.warn('Counterpart generation failed, continuing with main content:', counterpartError);
+      return NextResponse.json({
+        content: parsedMainContent,
+        warning: 'Counterpart content generation failed',
+      });
     }
-
   } catch (error) {
     console.error('Route handler error:', error);
     return NextResponse.json(

@@ -1,22 +1,11 @@
 import { NextResponse } from 'next/server';
-import { AnalysisParams, AnalysisResponse } from '@/app/components/tetrad/types/types';
-import { HttpProxyAgent } from 'http-proxy-agent';
-import OpenAI from 'openai';
-
-
-
-function cleanJsonResponse(content: string): string {
-  // Remove markdown code blocks if present
-  let cleaned = content.replace(/^```json\n?/, '').replace(/^```\n?/, '').replace(/\n?```$/, '');
-  
-  // Remove any leading/trailing whitespace
-  cleaned = cleaned.trim();
-  
-  // Log the cleaned content for debugging
-  console.log('Cleaned content:', cleaned);
-  
-  return cleaned;
-}
+import { AnalysisParams } from '@/app/components/tetrad/types/types';
+import { generateJSON } from '@/app/lib/llm';
+import {
+  TETRAD_SCHEMA,
+  COUNTERPART_SCHEMA,
+  DISRUPTIVE_COMPANIES_SCHEMA,
+} from '@/app/lib/schemas';
 
 function generatePrompt(params: AnalysisParams) {
   const { technology, parameters, temperature } = params;
@@ -183,93 +172,19 @@ Return ONLY a valid JSON object with this structure:
 }`;
 }
 
-function generateDisruptiveCompaniesPrompt(technology: string, analysisContent: any) {
-  return `You are a technology market analyst with deep knowledge of startup ecosystems and industry trends. You need to identify cutting-edge startups and disruptive companies in the ${technology} space.
-
-Based on this McLuhan tetrad analysis:
-
-Enhancement: ${analysisContent.enhancement.join(' ')}
-Obsolescence: ${analysisContent.obsolescence.join(' ')}
-Retrieval: ${analysisContent.retrieval.join(' ')}
-Reversal: ${analysisContent.reversal.join(' ')}
-
-Analysis Summary: ${analysisContent.analysis}
-
-Please search the web for the following information:
-1. Identify 4-6 innovative startups that are pushing the boundaries in ${technology}
-2. Find 2-3 established companies that are disrupting this space with new approaches
-3. Note any significant recent investments, acquisitions, or partnerships in this sector
-
-For each company, provide:
-- Company name
-- Brief description (1-2 sentences)
-- Key innovation or disruption
-- Year founded (for startups) or year of relevant initiative (for established companies)
-- Notable funding, acquisitions, or partnerships (if available)
-
-Return the information in this JSON format:
-{
-  "startups": [
-    {
-      "name": "Company Name",
-      "description": "Brief description of what they do",
-      "innovation": "Their key innovation or approach",
-      "founded": "Year",
-      "funding": "Notable funding information (if available)"
-    }
-  ],
-  "established_disruptors": [
-    {
-      "name": "Company Name",
-      "description": "Brief description of their work in this space",
-      "disruption": "How they're disrupting the space",
-      "initiative_year": "Year of relevant initiative",
-      "notable_development": "Recent acquisition, partnership, or strategic move"
-    }
-  ],
-  "market_insight": "Brief 2-3 sentence analysis of overall market trends in this space"
-}
-
-Only include companies that are genuinely innovative or disruptive in the ${technology} space. Focus on quality information rather than speculation.`;
-}
-
-async function fetchDisruptiveCompanies(technology: string, analysisContent: any, openAIApiKey: string) {
+async function fetchDisruptiveCompanies(technology: string) {
   try {
     console.log('Starting disruptive companies analysis for:', technology);
-    
+
     // Check if we should use mock data (either from env or when testing)
-    const useMockData = process.env.USE_MOCK_DATA === 'true';
-    
-    if (useMockData) {
+    if (process.env.USE_MOCK_DATA === 'true') {
       console.log('Using mock data as configured in environment');
       return getMockCompaniesData(technology);
     }
-    
-    // Properly format the proxy URL with credentials
-    const proxyHost = process.env.NEXT_PUBLIC_PROXY_HOST?.replace(/^https?:\/\//, '');
-    const proxyPort = process.env.NEXT_PUBLIC_PROXY_PORT;
-    const proxyUser = process.env.NEXT_PUBLIC_PROXY_USERNAME;
-    const proxyPass = process.env.NEXT_PUBLIC_PROXY_PASSWORD;
-    
-    // Construct the full proxy URL correctly
-    const proxyUrl = `http://${proxyUser}:${proxyPass}@${proxyHost}:${proxyPort}`;
-    
-    console.log('Using proxy URL (credentials hidden):', `http://****:****@${proxyHost}:${proxyPort}`);
-    
-    // Create the proxy agent
-    const proxyAgent = new HttpProxyAgent(proxyUrl);
-    
-    // Create OpenAI client with the proxy agent
-    const openai = new OpenAI({
-      apiKey: openAIApiKey,
-      httpAgent: proxyAgent  // Use httpAgent instead of custom fetch
-    });
-    
-    console.log('Preparing to make OpenAI request...');
-    
+
     const prompt = `As a technology market analyst, provide your best analysis of cutting-edge startups and established companies disrupting the ${technology} space.
 
-Based on your knowledge of the industry (cutoff date: October 2024), identify:
+Identify:
 1. 4-6 innovative startups pushing boundaries in ${technology}
 2. 2-3 established companies disrupting this space
 3. Brief market trend insights for this sector
@@ -281,55 +196,16 @@ For each company, provide:
 - Year founded (for startups) or initiative year (for established)
 - Notable funding or partnerships (if you know them)
 
-Return the information as properly formatted JSON with these keys:
-- "startups" (array of company objects)
-- "established_disruptors" (array of company objects)
-- "market_insight" (brief trend analysis)
+Focus on real companies where possible. If you're uncertain about some details, make educated estimates based on your knowledge.`;
 
-Note: If you're uncertain about some details, make educated estimates based on your knowledge but focus on real companies where possible.`;
-    
-    try {
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o",  // Using gpt-4o which can access the web
-        messages: [
-          {
-            role: "system",
-            content: "You are a technology market analyst with expertise in identifying innovative companies across various sectors. Always return properly formatted JSON."
-          },
-          {
-            role: "user",
-            content: prompt
-          }
-        ],
-        temperature: 0.7,
-        response_format: { type: "json_object" },
-      });
-      
-      console.log('OpenAI response received');
-      
-      if (!response.choices[0].message.content) {
-        throw new Error('No content in response');
-      }
-      
-      // Clean and parse the response
-      const cleanedContent = cleanJsonResponse(response.choices[0].message.content);
-      
-      try {
-        return JSON.parse(cleanedContent);
-      } catch (parseError) {
-        console.error('JSON Parse Error:', parseError);
-        throw new Error(`Failed to parse companies data: ${parseError.message}`);
-      }
-    } catch (apiError) {
-      console.error('OpenAI API error:', apiError);
-      console.log('Falling back to dynamic mock data due to API error');
-      // Fall back to mock data in case of API issues
-      return getMockCompaniesData(technology);
-    }
+    return await generateJSON({
+      system:
+        'You are a technology market analyst with expertise in identifying innovative companies across various sectors.',
+      prompt,
+      schema: DISRUPTIVE_COMPANIES_SCHEMA,
+    });
   } catch (error) {
-    console.error('Error in fetchDisruptiveCompanies:', error);
-    // Fall back to mock data as a last resort
-    console.log('Falling back to mock data as last resort');
+    console.error('Error in fetchDisruptiveCompanies, falling back to mock data:', error);
     return getMockCompaniesData(technology);
   }
 }
@@ -513,145 +389,45 @@ export async function POST(request: Request) {
     const params: AnalysisParams = await request.json();
     console.log('Received parameters:', params);
 
-    // Get API keys from environment variables
-    const flaiApiKey = process.env.FLAI_API_KEY;
-    const openAIApiKey = process.env.OPENAI_API_KEY;
-    
-    if (!flaiApiKey) {
-      throw new Error('FLAI API key not found in environment variables');
-    }
-    
-    if (!openAIApiKey) {
-      console.warn('OpenAI API key not found, disruptive companies analysis will be skipped');
-    }
-
-    // Create an OpenAI client instance for FLAI
-    const flaiClient = new OpenAI({
-      baseURL: process.env.FLAI_API_BASE_URL || 'https://flai-dev.fmr.com/api/',
-      apiKey: flaiApiKey,
-      defaultHeaders: {
-        'Authorization': `Bearer ${flaiApiKey}`,
-        'Content-Type': 'application/json'
-      }
+    // Step 1: Generate the main tetrad analysis
+    console.log('Generating main analysis...');
+    const parsedMainContent = await generateJSON<Record<string, unknown>>({
+      system:
+        "You are an expert in media theory and McLuhan's tetrad analysis.",
+      prompt: generatePrompt(params),
+      schema: TETRAD_SCHEMA,
     });
 
+    // Step 2: Generate the counterpart analysis
+    console.log('Generating counterpart analysis...');
+    let parsedCounterpartContent: unknown;
     try {
-      // Step 1: Generate the main tetrad analysis
-      console.log('Generating main analysis...');
-      const mainResponse = await flaiClient.chat.completions.create({
-        model: "meta-llama/Llama-3.3-70B-Instruct:latest",
-        messages: [
-          {
-            role: "system",
-            content: "You are an expert in media theory and McLuhan's tetrad analysis. Always return ONLY pure JSON without any markdown formatting or code blocks."
-          },
-          {
-            role: "user",
-            content: generatePrompt(params)
-          }
-        ],
-        temperature: params.temperature || 0.7,
+      parsedCounterpartContent = await generateJSON({
+        system:
+          'Generate counterpart perspectives and balancing considerations that offer alternative viewpoints to the main McLuhan tetrad analysis.',
+        prompt: generateCounterpartPrompt(parsedMainContent, params.technology),
+        schema: COUNTERPART_SCHEMA,
       });
-
-      if (!mainResponse.choices[0].message.content) {
-        throw new Error('No content in main model response');
-      }
-
-      // Clean and parse the main response
-      console.log('Raw main response content:', mainResponse.choices[0].message.content);
-      const cleanedMainContent = cleanJsonResponse(mainResponse.choices[0].message.content);
-      
-      let parsedMainContent;
-      try {
-        parsedMainContent = JSON.parse(cleanedMainContent);
-      } catch (parseError) {
-        console.error('JSON Parse Error for main content:', cleanedMainContent);
-        console.error('Parse error details:', parseError);
-        throw new Error(`Failed to parse main model response: ${parseError.message}`);
-      }
-
-      // Step 2: Generate the counterpart analysis
-      console.log('Generating counterpart analysis...');
-      const counterpartResponse = await flaiClient.chat.completions.create({
-        model: "meta-llama/Llama-3.3-70B-Instruct:latest",
-        messages: [
-          {
-            role: "system",
-            content: "Generate counterpart perspectives and balancing considerations that offer alternative viewpoints to the main McLuhan tetrad analysis."
-          },
-          {
-            role: "user",
-            content: generateCounterpartPrompt(parsedMainContent, params.technology)
-          }
-        ],
-        temperature: Math.min((params.temperature || 0.7) + 0.1, 0.9), // Slightly higher temperature for more creative alternatives
-      });
-
-      if (!counterpartResponse.choices[0].message.content) {
-        throw new Error('No content in counterpart model response');
-      }
-
-      // Clean and parse the counterpart response
-      console.log('Raw counterpart response content:', counterpartResponse.choices[0].message.content);
-      const cleanedCounterpartContent = cleanJsonResponse(counterpartResponse.choices[0].message.content);
-      
-      let parsedCounterpartContent;
-      try {
-        parsedCounterpartContent = JSON.parse(cleanedCounterpartContent);
-      } catch (parseError) {
-        console.error('JSON Parse Error for counterpart content:', cleanedCounterpartContent);
-        console.error('Parse error details:', parseError);
-        
-        // If counterpart parsing fails, continue with just the main content
-        console.warn('Continuing with only main content due to counterpart parsing failure');
-        return NextResponse.json({ 
-          content: parsedMainContent,
-          warning: 'Counterpart content generation failed'
-        });
-      }
-
-      // Step 3: Fetch disruptive companies data if OpenAI API key is available
-      let disruptiveCompaniesData = null;
-      if (openAIApiKey) {
-        try {
-          disruptiveCompaniesData = await fetchDisruptiveCompanies(
-            params.technology, 
-            parsedMainContent,
-            openAIApiKey
-          );
-          console.log('Disruptive companies data:', disruptiveCompaniesData);
-        } catch (error) {
-          console.error('Failed to fetch disruptive companies data:', error);
-          disruptiveCompaniesData = {
-            error: 'Failed to fetch disruptive companies data',
-            startups: [],
-            established_disruptors: [],
-            market_insight: "Unable to retrieve market data at this time."
-          };
-        }
-      }
-
-      // Step 4: Combine all analyses and return
-      const combinedContent = {
-        ...parsedMainContent,
-        counterpart: parsedCounterpartContent,
-        disruptiveCompanies: disruptiveCompaniesData
-      };
-
-      return NextResponse.json({ content: combinedContent });
-
-    } catch (error: any) {
-      console.error('API call error:', error);
+    } catch (counterpartError) {
+      console.warn('Counterpart generation failed, continuing with main content:', counterpartError);
       return NextResponse.json({
-        error: 'API call failed',
-        details: {
-          message: error.message,
-          status: error.status,
-          code: error.code
-        }
-      }, { status: error.status || 500 });
+        content: parsedMainContent,
+        warning: 'Counterpart content generation failed',
+      });
     }
 
+    // Step 3: Fetch disruptive companies data (falls back to mock data on failure)
+    const disruptiveCompaniesData = await fetchDisruptiveCompanies(params.technology);
+    console.log('Disruptive companies data:', disruptiveCompaniesData);
+
+    // Step 4: Combine all analyses and return
+    return NextResponse.json({
+      content: {
+        ...parsedMainContent,
+        counterpart: parsedCounterpartContent,
+        disruptiveCompanies: disruptiveCompaniesData,
+      },
+    });
   } catch (error) {
     console.error('Route handler error:', error);
     return NextResponse.json(

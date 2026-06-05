@@ -1,19 +1,6 @@
 import { NextResponse } from 'next/server';
-import { AnalysisParams, AnalysisResponse } from '@/app/components/tetrad/types/types';
-import OpenAI from 'openai';
-
-function cleanJsonResponse(content: string): string {
-  // Remove markdown code blocks if present
-  let cleaned = content.replace(/^```json\n?/, '').replace(/^```\n?/, '').replace(/\n?```$/, '');
-  
-  // Remove any leading/trailing whitespace
-  cleaned = cleaned.trim();
-  
-  // Log the cleaned content for debugging
-  console.log('Cleaned content:', cleaned);
-  
-  return cleaned;
-}
+import { generateJSON, type Provider } from '@/app/lib/llm';
+import { EXPLORATION_SCHEMA } from '@/app/lib/schemas';
 
 function generateExplorationPrompt(technology: string, tetradResults: any) {
   return `You are tasked with providing deeper insights into the McLuhan tetrad analysis of ${technology}. Provide your response in a strict JSON format matching this exact structure:
@@ -58,16 +45,6 @@ Reversal: ${tetradResults.reversal.join('; ')}
 Important: Your response must be valid JSON that exactly matches the structure shown above. Make sure examples are concrete and specific, and questions are thought-provoking and open-ended.`;
 }
 
-// Helper function to set timeout for promises
-const timeoutPromise = (promise, timeoutMs) => {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => 
-      setTimeout(() => reject(new Error(`Request timed out after ${timeoutMs}ms`)), timeoutMs)
-    )
-  ]);
-};
-
 // Create fallback exploration content
 function createFallbackExploration(technology: string) {
   return {
@@ -103,160 +80,33 @@ function createFallbackExploration(technology: string) {
 }
 
 export async function POST(request: Request) {
+  let technology = 'this technology';
   try {
-    const { technology, tetradResults, model } = await request.json();
+    const body = await request.json();
+    technology = body.technology || technology;
+    const { tetradResults, model } = body;
     console.log('Received exploration request:', { technology, model });
 
     const prompt = generateExplorationPrompt(technology, tetradResults);
-    console.log('Generated exploration prompt:', prompt);
 
-    // Get FLAI API key regardless of model path
-    const apiKey = process.env.FLAI_API_KEY;
-    if (!apiKey) {
-      throw new Error('FLAI API key not found in environment variables');
-    }
-
-    const openai = new OpenAI({
-      baseURL: process.env.FLAI_API_BASE_URL || 'https://flai-dev.fmr.com/api/',
-      apiKey: apiKey,
-      defaultHeaders: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      }
+    const parsedContent = await generateJSON({
+      system:
+        "You are an expert in media theory and McLuhan's tetrad analysis.",
+      prompt,
+      schema: EXPLORATION_SCHEMA,
+      maxTokens: 2000,
+      prefer: model as Provider | undefined,
     });
 
-    // Set up different models based on the path
-    if (model === 'claude') {
-      // This is now also using FLAI but with a different model
-      console.log('Using FLAI API with meta-llama/Meta-Llama-3.1-70B-Instruct model...');
-      
-      try {
-        const response = await timeoutPromise(
-          openai.chat.completions.create({
-            model: "meta-llama/Meta-Llama-3.1-70B-Instruct:latest", // First model for testing
-            messages: [
-              {
-                role: "system",
-                content: "You are an expert in media theory and McLuhan's tetrad analysis. Always return ONLY pure JSON without any markdown formatting or code blocks."
-              },
-              {
-                role: "user",
-                content: prompt
-              }
-            ],
-            temperature: 0.7,
-            max_tokens: 2000
-          }),
-          60000 // 60 second timeout
-        );
-
-        if (!response.choices[0].message.content) {
-          throw new Error('No content in model response');
-        }
-
-        // Log the raw response for debugging
-        console.log('Raw FLAI (Model 1) response:', response.choices[0].message.content);
-
-        // Clean and parse the response
-        const cleanedContent = cleanJsonResponse(response.choices[0].message.content);
-        
-        try {
-          const parsedContent = JSON.parse(cleanedContent);
-          console.log('Parsed Model 1 content:', parsedContent);
-          return NextResponse.json({ content: parsedContent });
-        } catch (parseError) {
-          console.error('JSON Parse Error. Content was:', cleanedContent);
-          console.error('Parse error details:', parseError);
-          
-          // Return fallback if parsing fails
-          return NextResponse.json({ 
-            content: createFallbackExploration(technology),
-            warning: 'Used fallback content due to Model 1 parsing error'
-          });
-        }
-      } catch (timeoutError) {
-        console.error('Model 1 API request timed out:', timeoutError);
-        
-        // Return fallback content if request times out
-        return NextResponse.json({ 
-          content: createFallbackExploration(technology),
-          warning: 'Used fallback content due to Model 1 API timeout'
-        });
-      }
-    } else {
-      // Second model path (formerly "ollama")
-      console.log('Using FLAI API with second model...');
-      
-      try {
-        const response = await timeoutPromise(
-          openai.chat.completions.create({
-            model: "meta-llama/Llama-3.3-70B-Instruct:latest", // Second model for testing
-            messages: [
-              {
-                role: "system",
-                content: "You are an expert in media theory and McLuhan's tetrad analysis. Always return ONLY pure JSON without any markdown formatting or code blocks."
-              },
-              {
-                role: "user",
-                content: prompt
-              }
-            ],
-            temperature: 0.7,
-            max_tokens: 2000
-          }),
-          60000 // 60 second timeout
-        );
-
-        if (!response.choices[0].message.content) {
-          throw new Error('No content in model response');
-        }
-
-        // Log the raw response for debugging
-        console.log('Raw FLAI (Model 2) response:', response.choices[0].message.content);
-
-        // Clean and parse the response
-        const cleanedContent = cleanJsonResponse(response.choices[0].message.content);
-        
-        try {
-          const parsedContent = JSON.parse(cleanedContent);
-          console.log('Parsed Model 2 content:', parsedContent);
-          return NextResponse.json({ content: parsedContent });
-        } catch (parseError) {
-          console.error('JSON Parse Error. Content was:', cleanedContent);
-          console.error('Parse error details:', parseError);
-          
-          // Return fallback if parsing fails
-          return NextResponse.json({ 
-            content: createFallbackExploration(technology),
-            warning: 'Used fallback content due to Model 2 parsing error'
-          });
-        }
-      } catch (timeoutError) {
-        console.error('Model 2 API request timed out:', timeoutError);
-        
-        // Return fallback content if request times out
-        return NextResponse.json({ 
-          content: createFallbackExploration(technology),
-          warning: 'Used fallback content due to Model 2 API timeout'
-        });
-      }
-    }
+    return NextResponse.json({ content: parsedContent });
   } catch (error) {
-    console.error('API route error:', error);
-    
-    // Try to extract technology from the request for fallback
-    let tech = 'this technology';
-    try {
-      const body = await request.json();
-      tech = body.technology || tech;
-    } catch (e) {
-      // Ignore parsing error
-    }
-    
+    console.error('Exploration route error, returning fallback content:', error);
+
+    // Return 200 with fallback content so the UI degrades gracefully
     return NextResponse.json({
-      content: createFallbackExploration(tech),
+      content: createFallbackExploration(technology),
       error: error instanceof Error ? error.message : 'Failed to process exploration request',
-      warning: 'Used fallback content due to error'
-    }, { status: 200 }); // Return 200 with fallback content
+      warning: 'Used fallback content due to error',
+    });
   }
 }

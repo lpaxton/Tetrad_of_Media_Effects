@@ -65,7 +65,8 @@ export const formatAnalysisResult = (
   };
 };
 
-// Utility function to concatenate class names
-export const cn = (...classes: string[]): string => {
+// Utility function to concatenate class names. Accepts conditional values
+// (e.g. `cond && "class"`, `undefined`) and drops the falsy ones.
+export const cn = (...classes: Array<string | false | null | undefined>): string => {
   return classes.filter(Boolean).join(' ');
 };

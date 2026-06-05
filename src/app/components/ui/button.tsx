@@ -57,10 +57,6 @@ const buttonVariants = cva(
     defaultVariants: {
       variant: "default",
       size: "default",
-      border: "10px solidrgb(255, 0, 0)",
-      backgroundColor: "#e0e0e0",
-      color: "#000000",
-      fontSize: "medium"
     },
   }
 )

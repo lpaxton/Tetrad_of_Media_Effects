@@ -1,6 +1,6 @@
 // src/app/api/product-ideas/route.ts
 import { NextRequest, NextResponse } from 'next/server';
-import OpenAI from 'openai';
+import { generateText } from '@/app/lib/llm';
 
 function generateProductIdeasPrompt(technology: string, tetradResults: any, timeline: number) {
   return `As an innovation consultant with expertise in Marshall McLuhan's media theory, generate 3 innovative product ideas based on this McLuhan tetrad analysis of ${technology}.
@@ -41,59 +41,16 @@ export async function POST(request: NextRequest) {
     const { technology, tetradResults, timeline } = await request.json();
     console.log('Received product ideas request:', { technology, timeline });
 
-    const apiKey = process.env.FLAI_API_KEY;
-    if (!apiKey) {
-      throw new Error('FLAI API key not found in environment variables');
-    }
-
-    const openai = new OpenAI({
-      baseURL: process.env.FLAI_API_BASE_URL || 'https://flai-dev.fmr.com/api/',
-      apiKey: apiKey,
-      defaultHeaders: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      }
+    // Generate product ideas
+    console.log('Generating product ideas...');
+    const responseContent = await generateText({
+      system:
+        "You are an innovation consultant who specializes in applying Marshall McLuhan's media theory to create innovative product concepts.",
+      prompt: generateProductIdeasPrompt(technology, tetradResults, timeline),
     });
 
-    try {
-      // Generate product ideas
-      console.log('Generating product ideas...');
-      const ideasResponse = await openai.chat.completions.create({
-        model: "meta-llama/Llama-3.3-70B-Instruct:latest",
-        messages: [
-          {
-            role: "system",
-            content: "You are an innovation consultant who specializes in applying Marshall McLuhan's media theory to create innovative product concepts."
-          },
-          {
-            role: "user",
-            content: generateProductIdeasPrompt(technology, tetradResults, timeline)
-          }
-        ],
-        temperature: 0.8, // Higher temperature for more creative ideas
-      });
-
-      if (!ideasResponse.choices[0].message.content) {
-        throw new Error('No content in model response');
-      }
-
-      const responseContent = ideasResponse.choices[0].message.content;
-      console.log('Product ideas generated:', responseContent.substring(0, 100) + '...');
-      
-      return NextResponse.json({ content: responseContent });
-
-    } catch (error: any) {
-      console.error('API call error:', error);
-      return NextResponse.json({
-        error: 'API call failed',
-        details: {
-          message: error.message,
-          status: error.status,
-          code: error.code
-        }
-      }, { status: error.status || 500 });
-    }
-    
+    console.log('Product ideas generated:', responseContent.substring(0, 100) + '...');
+    return NextResponse.json({ content: responseContent });
   } catch (error) {
     console.error('Product ideas error:', error);
     return NextResponse.json(
